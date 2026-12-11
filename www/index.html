@@ -1,1 +1,2405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Kimia Lengkap (Ar, Mr, Mol, Kadar Unsur)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --hydrate: #0d9488;
+      --hydrate-bg: #f0fdfa;
+      --accent: #7c3aed;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.07);
+      --radius: 14px;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 14px;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      padding: 14px 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+    }
+
+    .brand h1 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .toggle-round {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-round input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* 4 Sub-Menu Navigation */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      padding: 8px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 768px) {
+      .nav-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .nav-tab {
+      border: 1.5px solid transparent;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-align: center;
+    }
+
+    .nav-tab:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Common Cards & Controls */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: #f1f5f9; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: var(--danger-bg);
+    }
+    .btn-danger:hover { background: #fee2e2; }
+
+    .btn-teal {
+      background: var(--hydrate);
+      color: #fff;
+      border-color: var(--hydrate);
+    }
+    .btn-teal:hover { background: #0f766e; }
+
+    .chip-btn {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip-btn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .input-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.96rem;
+      font-weight: 600;
+      outline: none;
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .input-control:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .input-control:disabled {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1e40af;
+      font-weight: 700;
+      cursor: not-allowed;
+    }
+
+    /* Segmented Pills */
+    .segmented {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Tab 1: Isotopes */
+    .isotope-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-end;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .iso-count-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .iso-count-btn {
+      width: 38px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .iso-count-btn:hover { background: #e2e8f0; }
+
+    .iso-count-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .iso-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    table.std-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    table.std-table th {
+      background: #f8fafc;
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    table.std-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    table.std-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .result-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .result-big {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+
+    .status-msg {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      min-height: 18px;
+    }
+    .status-ok { color: var(--success); }
+    .status-warn { color: #b45309; }
+    .status-err { color: var(--danger); }
+
+    /* Compound Workspace (Used in Tab 2 & Tab 4) */
+    .calc-panel {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 1024px) {
+      .calc-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .formula-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      margin-bottom: 10px;
+    }
+
+    .formula-text-input {
+      flex: 1;
+      padding: 11px 14px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .formula-text-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .keypad-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+
+    .keypad-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .keypad-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .key-btn {
+      min-width: 35px;
+      height: 35px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: all 0.12s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .key-btn:hover { background: #e2e8f0; }
+
+    .key-btn.num-btn {
+      min-width: 36px;
+      font-size: 1.05rem;
+    }
+
+    .key-btn.num-btn.hydrate-active {
+      background: var(--hydrate-bg);
+      border-color: var(--hydrate);
+      color: #0f766e;
+    }
+
+    .hydrate-btn {
+      background: #f0fdfa;
+      border: 1.5px solid #5eead4;
+      color: #0f766e;
+      font-weight: 800;
+      padding: 0 11px;
+    }
+
+    .hydrate-btn.active {
+      background: var(--hydrate);
+      color: #fff;
+      border-color: var(--hydrate);
+    }
+
+    .mode-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .mode-pill.hydrate-on {
+      background: var(--hydrate-bg);
+      border-color: var(--hydrate);
+      color: #0f766e;
+    }
+
+    .formula-pretty {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      word-break: break-word;
+    }
+
+    .formula-pretty sub {
+      font-size: 0.68em;
+      vertical-align: sub;
+    }
+
+    .element-detail-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 10px;
+    }
+
+    .detail-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      border: 2px solid transparent;
+      flex-shrink: 0;
+    }
+
+    .detail-badge .num { font-size: 0.64rem; line-height: 1; }
+    .detail-badge .sym { font-size: 1.2rem; line-height: 1.15; }
+
+    .breakdown-table-wrap {
+      max-height: 230px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    /* Periodic Table */
+    .ptable-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box input {
+      padding: 8px 12px 8px 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      width: 230px;
+      outline: none;
+      background: var(--surface-2);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .legend-item.inactive { opacity: 0.4; }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .ptable-wrapper {
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .ptable {
+      display: grid;
+      grid-template-columns: repeat(18, minmax(58px, 1fr));
+      grid-template-rows: repeat(7, auto) 12px repeat(2, auto);
+      gap: 4px;
+      min-width: 1100px;
+    }
+
+    .el-cell {
+      position: relative;
+      border-radius: 8px;
+      padding: 4px 5px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 64px;
+      transition: transform 0.13s ease, box-shadow 0.13s ease, opacity 0.2s ease;
+      user-select: none;
+      text-align: left;
+    }
+
+    .el-cell:hover {
+      transform: scale(1.08);
+      z-index: 20;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
+    }
+
+    .el-cell.dimmed { opacity: 0.22; }
+    .el-cell.highlighted {
+      box-shadow: 0 0 0 3px var(--primary), 0 6px 14px rgba(37, 99, 235, 0.25);
+      z-index: 10;
+    }
+
+    .el-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.62rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .el-mass { font-weight: 600; opacity: 0.85; font-size: 0.58rem; }
+    .el-sym { font-size: 1.1rem; font-weight: 900; line-height: 1.12; margin: 2px 0 1px; }
+    .el-name {
+      font-size: 0.56rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .el-count-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 800;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+    }
+
+    .series-placeholder {
+      border-radius: 8px;
+      border: 1.5px dashed #cbd5e1;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 3px;
+    }
+
+    .series-label {
+      grid-column: 1 / 4;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Category Colors */
+    .cat-nonlogam { background: #dcfce7; border-color: #86efac; color: #14532d; }
+    .cat-gas-mulia { background: #f3e8ff; border-color: #d8b4fe; color: #581c87; }
+    .cat-alkali { background: #fee2e2; border-color: #fca5a5; color: #7f1d1d; }
+    .cat-alkali-tanah { background: #ffedd5; border-color: #fdba74; color: #7c2d12; }
+    .cat-metaloid { background: #ccfbf1; border-color: #5eead4; color: #134e4a; }
+    .cat-halogen { background: #fef9c3; border-color: #fde047; color: #713f12; }
+    .cat-logam-transisi { background: #dbeafe; border-color: #93c5fd; color: #1e3a8a; }
+    .cat-pascatransisi { background: #e0e7ff; border-color: #a5b4fc; color: #312e81; }
+    .cat-lantanida { background: #fce7f3; border-color: #f9a8d4; color: #831843; }
+    .cat-aktinida { background: #ffe4e6; border-color: #fda4af; color: #881337; }
+    .cat-tak-diketahui { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+
+    /* Tab 3: Mol */
+    .mol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .bonus-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .mini-stat {
+      background: var(--surface-2);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .mini-stat .lbl {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .mini-stat .val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 3px;
+    }
+
+    /* Tab 4: Mass / Percent Bar */
+    .bar-bg {
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+    }
+
+    .comp-total-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 640px) {
+      .comp-total-box {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>⚗️ Kalkulator Kimia Terpadu</h1>
+        <p>Ar Rata-rata Isotop • Massa Molekul Relatif (Mr) • Stoikiometri Mol • Kadar &amp; Massa Unsur</p>
+      </div>
+      <label class="toggle-round" title="Gunakan pembulatan Ar standar pelajaran SMA (mis. H=1, C=12, O=16, Cl=35.5)">
+        <input type="checkbox" id="globalRoundToggle" />
+        <span>Bulatkan Ar (SMA)</span>
+      </label>
+    </header>
+
+    <!-- 4 Sub Pilihan -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="tab-ar">1️⃣ Ar Rata-rata</button>
+      <button class="nav-tab" data-tab="tab-mr">2️⃣ Hitung Mr</button>
+      <button class="nav-tab" data-tab="tab-mol">3️⃣ Hitung Mol</button>
+      <button class="nav-tab" data-tab="tab-kadar">4️⃣ Persen / Massa Unsur</button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: AR RATA-RATA (ISOTOP)                              -->
+    <!-- ========================================================= -->
+    <section id="tab-ar" class="tab-panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>⚖️ Kalkulator Ar Rata-rata &amp; Kelimpahan Isotop</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span style="font-size:0.78rem; color:#64748b; align-self:center;">Contoh:</span>
+            <button class="chip-btn" id="isoExCl">Klorin (Cl-35 &amp; Cl-37)</button>
+            <button class="chip-btn" id="isoExMg">Magnesium (3 Isotop)</button>
+            <button class="btn btn-danger" id="isoResetBtn" style="padding:5px 10px; font-size:0.78rem;">🗑️ Reset</button>
+          </div>
+        </div>
+
+        <div class="isotope-controls">
+          <div>
+            <span class="field-label">1. Pilih Jumlah Isotop (2 s.d. 10):</span>
+            <div class="iso-count-btns" id="isoCountBtns"></div>
+          </div>
+
+          <div style="flex:1; min-width: 260px;">
+            <span class="field-label">2. Pilih Apa yang Ingin Dihitung:</span>
+            <div class="segmented" id="isoModeBtns">
+              <button type="button" class="seg-btn active" data-isomode="calc-ar">Hitung Ar Rata-rata</button>
+              <button type="button" class="seg-btn" data-isomode="calc-mass">Cari Salah Satu Massa Atom</button>
+              <button type="button" class="seg-btn" data-isomode="calc-pct">Cari Persen Isotop (%)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input Ar Rata-rata (muncul saat mencari massa atau mencari %) -->
+        <div id="isoTargetArWrap" style="display:none; margin-bottom:14px; max-width:320px;">
+          <label class="field-label" for="isoKnownAr">Masukkan Ar Rata-rata Unsur yang Diketahui:</label>
+          <input type="number" step="any" id="isoKnownAr" class="input-control" placeholder="Contoh: 35.45 atau 10.81" />
+        </div>
+
+        <!-- Petunjuk dinamis untuk Mode Cari Persen > 2 isotop -->
+        <div id="isoPctNote" style="display:none; margin-bottom:10px; font-size:0.83rem; color:#1e40af; background:#eff6ff; padding:8px 12px; border-radius:9px; border:1px solid #bfdbfe;"></div>
+
+        <div class="iso-table-wrap">
+          <table class="std-table">
+            <thead>
+              <tr>
+                <th style="width:95px;">Isotop</th>
+                <th>Massa Atom (sma)</th>
+                <th>Persentase / Kelimpahan (%)</th>
+                <th id="isoActionColHeader" style="width:150px; display:none;">Pilih Target</th>
+              </tr>
+            </thead>
+            <tbody id="isoRowsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="result-banner">
+          <div>
+            <div style="font-size:0.78rem; font-weight:700; color:#1e40af; text-transform:uppercase;" id="isoResultTitle">Hasil Ar Rata-rata</div>
+            <div class="result-big" id="isoResultValue">—</div>
+            <div style="font-size:0.82rem; color:#475569; margin-top:4px;" id="isoFormulaDetail"></div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.78rem; font-weight:700; color:#475569;">Total Persentase</div>
+            <div style="font-size:1.3rem; font-weight:800;" id="isoTotalPctDisplay">0%</div>
+          </div>
+        </div>
+        <div class="status-msg" id="isoStatusMsg"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: HITUNG MR                                          -->
+    <!-- ========================================================= -->
+    <section id="tab-mr" class="tab-panel">
+      <div class="calc-panel">
+        <div class="card">
+          <div class="card-title">
+            <span>🧪 Penyusun Rumus Senyawa (Mr)</span>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+              <span style="font-size:0.76rem; color:#64748b;">Contoh:</span>
+              <button class="chip-btn mr-ex" data-formula="H₂O">H₂O</button>
+              <button class="chip-btn mr-ex" data-formula="H₂SO₄">H₂SO₄</button>
+              <button class="chip-btn mr-ex" data-formula="Ca(OH)₂">Ca(OH)₂</button>
+              <button class="chip-btn mr-ex" data-formula="CuSO₄·5H₂O">CuSO₄·5H₂O</button>
+            </div>
+          </div>
+
+          <div class="formula-input-row">
+            <input type="text" id="mrFormulaInput" class="formula-text-input" placeholder="Klik unsur pada tabel atau ketik rumus..." autocomplete="off" spellcheck="false" />
+            <button class="btn" id="mrBackspaceBtn">⌫ Hapus</button>
+            <button class="btn btn-danger" id="mrClearBtn">🗑️ Reset</button>
+          </div>
+
+          <div class="keypad-section">
+            <div class="keypad-row">
+              <span class="keypad-label">Simbol &amp; Hidrat:</span>
+              <button class="key-btn" data-mr-sym="(">(</button>
+              <button class="key-btn" data-mr-sym=")">)</button>
+              <button class="key-btn hydrate-btn" id="mrHydrateBtn">· Hidrat</button>
+              <button class="mode-pill" id="mrModeToggle">Mode: Indeks Kecil (₀–₉)</button>
+            </div>
+            <div class="keypad-row">
+              <span class="keypad-label">Angka (0–9):</span>
+              <button class="key-btn num-btn mr-num" data-digit="0">₀</button>
+              <button class="key-btn num-btn mr-num" data-digit="1">₁</button>
+              <button class="key-btn num-btn mr-num" data-digit="2">₂</button>
+              <button class="key-btn num-btn mr-num" data-digit="3">₃</button>
+              <button class="key-btn num-btn mr-num" data-digit="4">₄</button>
+              <button class="key-btn num-btn mr-num" data-digit="5">₅</button>
+              <button class="key-btn num-btn mr-num" data-digit="6">₆</button>
+              <button class="key-btn num-btn mr-num" data-digit="7">₇</button>
+              <button class="key-btn num-btn mr-num" data-digit="8">₈</button>
+              <button class="key-btn num-btn mr-num" data-digit="9">₉</button>
+            </div>
+          </div>
+
+          <div class="result-banner">
+            <div>
+              <div style="font-size:0.75rem; font-weight:700; color:#475569; text-transform:uppercase;">Rumus Senyawa</div>
+              <div class="formula-pretty" id="mrPretty">—</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.75rem; font-weight:700; color:#1e40af; text-transform:uppercase;">Massa Molekul Relatif (Mr)</div>
+              <div>
+                <span class="result-big" id="mrValue">0</span>
+                <span style="font-size:0.84rem; font-weight:600; color:#475569;">g/mol</span>
+              </div>
+              <div style="margin-top:8px; display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;">
+                <button class="btn" id="mrCopyBtn" style="padding:5px 10px; font-size:0.78rem;">📋 Salin</button>
+                <button class="btn btn-primary" id="sendMrToMolBtn" style="padding:5px 11px; font-size:0.78rem;">Hitung Mol dari Mr Ini →</button>
+              </div>
+            </div>
+          </div>
+          <div class="status-msg" id="mrStatusMsg"></div>
+        </div>
+
+        <!-- Detail & Rincian Mr -->
+        <div class="card">
+          <div class="element-detail-banner">
+            <div class="detail-badge cat-nonlogam" id="mrDetailBadge">
+              <span class="num">1</span>
+              <span class="sym">H</span>
+            </div>
+            <div>
+              <h3 id="mrDetailTitle" style="font-size:0.98rem; font-weight:800;">Hidrogen (H)</h3>
+              <p id="mrDetailMeta" style="font-size:0.78rem; color:#475569;">Nomor Atom: 1 • Massa Atom (Ar): 1.008 • Nonlogam</p>
+            </div>
+          </div>
+
+          <div class="breakdown-table-wrap">
+            <table class="std-table">
+              <thead>
+                <tr>
+                  <th>Unsur</th>
+                  <th>Jml</th>
+                  <th>Ar</th>
+                  <th>Subtotal</th>
+                  <th>%</th>
+                </tr>
+              </thead>
+              <tbody id="mrBreakdownBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Periodik Tab 2 -->
+      <div class="card">
+        <div class="ptable-controls">
+          <strong style="font-size:0.92rem;">Tabel Periodik Unsur (Klik untuk Menambah ke Rumus Mr)</strong>
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="mrSearchInput" placeholder="Cari nama, lambang, no. atom..." />
+          </div>
+        </div>
+        <div class="legend" id="mrLegend"></div>
+        <div class="ptable-wrapper">
+          <div class="ptable" id="mrPtable"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: HITUNG MOL                                         -->
+    <!-- ========================================================= -->
+    <section id="tab-mol" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>⚗️ Kalkulator Mol, Massa, dan Mr</span>
+          <div class="segmented" id="molModeBtns">
+            <button type="button" class="seg-btn active" data-molmode="find-mol">Hitung Mol (n = m / Mr)</button>
+            <button type="button" class="seg-btn" data-molmode="find-mass">Hitung Massa (m = n × Mr)</button>
+            <button type="button" class="seg-btn" data-molmode="find-mr">Hitung Mr (Mr = m / n)</button>
+          </div>
+        </div>
+
+        <div class="mol-grid">
+          <div id="molMassGroup">
+            <label class="field-label" for="molMassInput">Massa Zat (gram):</label>
+            <input type="number" step="any" min="0" id="molMassInput" class="input-control" placeholder="Contoh: 18" />
+          </div>
+
+          <div id="molMrGroup">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
+              <label class="field-label" for="molMrInput" style="margin-bottom:0;">Nilai Mr (g/mol):</label>
+              <button type="button" class="chip-btn" id="pullMrBtn" title="Ambil nilai Mr terakhir yang dihitung di Menu 2">
+                Ambil dari Tab Mr (<span id="pullMrPreview">0</span>)
+              </button>
+            </div>
+            <input type="number" step="any" min="0" id="molMrInput" class="input-control" placeholder="Contoh: 18.015" />
+          </div>
+
+          <div id="molNGroup" style="display:none;">
+            <label class="field-label" for="molNInput">Jumlah Mol (n):</label>
+            <input type="number" step="any" min="0" id="molNInput" class="input-control" placeholder="Contoh: 0.5" />
+          </div>
+        </div>
+
+        <div class="result-banner">
+          <div>
+            <div style="font-size:0.78rem; font-weight:700; color:#1e40af; text-transform:uppercase;" id="molResultLabel">Jumlah Mol (n)</div>
+            <div class="result-big" id="molResultValue">0 mol</div>
+            <div style="font-size:0.84rem; color:#475569; margin-top:4px;" id="molFormulaSteps">Masukkan massa dan nilai Mr untuk menghitung jumlah mol.</div>
+          </div>
+          <button class="btn btn-danger" id="molResetBtn">🗑️ Reset</button>
+        </div>
+
+        <div class="bonus-cards">
+          <div class="mini-stat">
+            <div class="lbl">Jumlah Partikel (N = n × L)</div>
+            <div class="val" id="molParticlesVal">0 molekul/partikel</div>
+          </div>
+          <div class="mini-stat">
+            <div class="lbl">Volume Gas STP (0°C, 1 atm)</div>
+            <div class="val" id="molStpVal">0 Liter</div>
+          </div>
+          <div class="mini-stat">
+            <div class="lbl">Volume Gas RTP (25°C, 1 atm)</div>
+            <div class="val" id="molRtpVal">0 Liter</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: PERSEN MASSA / BANYAK MASSA TIAP UNSUR             -->
+    <!-- ========================================================= -->
+    <section id="tab-kadar" class="tab-panel">
+      <div class="calc-panel">
+        <div class="card">
+          <div class="card-title">
+            <span>📊 Kadar (%) &amp; Banyak Massa Unsur dalam Senyawa</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="chip-btn" id="copyFromTabMrBtn">📥 Salin Rumus dari Tab Mr</button>
+              <button class="chip-btn kadar-ex" data-formula="H₂O">H₂O</button>
+              <button class="chip-btn kadar-ex" data-formula="CO(NH₂)₂">Urea CO(NH₂)₂</button>
+            </div>
+          </div>
+
+          <!-- Kolom pertama pilihan: Total Persen atau Total Massa -->
+          <div class="comp-total-box">
+            <div>
+              <span class="field-label">Pilihan Dasar Perhitungan:</span>
+              <div class="segmented" id="kadarBasisBtns">
+                <button type="button" class="seg-btn active" data-basis="percent">Total Persen (%)</button>
+                <button type="button" class="seg-btn" data-basis="mass">Total Massa (gram)</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="kadarTotalInput" id="kadarTotalLabel">Total Persen Senyawa (%):</label>
+              <input type="number" step="any" min="0" id="kadarTotalInput" class="input-control" value="100" />
+            </div>
+          </div>
+
+          <div class="formula-input-row">
+            <input type="text" id="kadarFormulaInput" class="formula-text-input" placeholder="Klik unsur pada tabel di bawah atau ketik rumus..." autocomplete="off" spellcheck="false" />
+            <button class="btn" id="kadarBackspaceBtn">⌫ Hapus</button>
+            <button class="btn btn-danger" id="kadarClearBtn">🗑️ Reset</button>
+          </div>
+
+          <div class="keypad-section">
+            <div class="keypad-row">
+              <span class="keypad-label">Simbol &amp; Hidrat:</span>
+              <button class="key-btn" data-kadar-sym="(">(</button>
+              <button class="key-btn" data-kadar-sym=")">)</button>
+              <button class="key-btn hydrate-btn" id="kadarHydrateBtn">· Hidrat</button>
+              <button class="mode-pill" id="kadarModeToggle">Mode: Indeks Kecil (₀–₉)</button>
+            </div>
+            <div class="keypad-row">
+              <span class="keypad-label">Angka (0–9):</span>
+              <button class="key-btn num-btn kadar-num" data-digit="0">₀</button>
+              <button class="key-btn num-btn kadar-num" data-digit="1">₁</button>
+              <button class="key-btn num-btn kadar-num" data-digit="2">₂</button>
+              <button class="key-btn num-btn kadar-num" data-digit="3">₃</button>
+              <button class="key-btn num-btn kadar-num" data-digit="4">₄</button>
+              <button class="key-btn num-btn kadar-num" data-digit="5">₅</button>
+              <button class="key-btn num-btn kadar-num" data-digit="6">₆</button>
+              <button class="key-btn num-btn kadar-num" data-digit="7">₇</button>
+              <button class="key-btn num-btn kadar-num" data-digit="8">₈</button>
+              <button class="key-btn num-btn kadar-num" data-digit="9">₉</button>
+            </div>
+          </div>
+
+          <div class="result-banner">
+            <div>
+              <div style="font-size:0.74rem; font-weight:700; color:#475569; text-transform:uppercase;">Rumus Senyawa</div>
+              <div class="formula-pretty" id="kadarPretty">—</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.74rem; font-weight:700; color:#1e40af; text-transform:uppercase;">Mr Senyawa</div>
+              <div class="result-big" id="kadarMrValue">0 <span style="font-size:0.84rem; font-weight:600; color:#475569;">g/mol</span></div>
+            </div>
+          </div>
+          <div class="status-msg" id="kadarStatusMsg"></div>
+        </div>
+
+        <!-- Tabel Hasil Persen / Banyak Massa Tiap Unsur -->
+        <div class="card">
+          <div class="element-detail-banner">
+            <div class="detail-badge cat-nonlogam" id="kadarDetailBadge">
+              <span class="num">1</span>
+              <span class="sym">H</span>
+            </div>
+            <div>
+              <h3 id="kadarDetailTitle" style="font-size:0.98rem; font-weight:800;">Hidrogen (H)</h3>
+              <p id="kadarDetailMeta" style="font-size:0.78rem; color:#475569;">Nomor Atom: 1 • Massa Atom (Ar): 1.008 • Nonlogam</p>
+            </div>
+          </div>
+
+          <div style="font-size:0.84rem; font-weight:800; margin-bottom:8px; color:#1e3a8a;" id="kadarResultHeading">
+            Hasil Persentase Massa Tiap Unsur Penyusun:
+          </div>
+
+          <div class="breakdown-table-wrap" style="max-height: 290px;">
+            <table class="std-table">
+              <thead>
+                <tr>
+                  <th>Unsur</th>
+                  <th>Jml × Ar</th>
+                  <th id="kadarOutputColHeader">Persen Massa (%)</th>
+                </tr>
+              </thead>
+              <tbody id="kadarBreakdownBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Periodik Tab 4 -->
+      <div class="card">
+        <div class="ptable-controls">
+          <strong style="font-size:0.92rem;">Tabel Periodik Unsur (Klik untuk Menyusun Senyawa)</strong>
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="kadarSearchInput" placeholder="Cari nama, lambang, no. atom..." />
+          </div>
+        </div>
+        <div class="legend" id="kadarLegend"></div>
+        <div class="ptable-wrapper">
+          <div class="ptable" id="kadarPtable"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA TABEL PERIODIK (118 UNSUR)
+    // =========================================================================
+    const CATEGORIES = {
+      'alkali': { label: 'Logam Alkali', color: '#fca5a5', cls: 'cat-alkali' },
+      'alkali-tanah': { label: 'Logam Alkali Tanah', color: '#fdba74', cls: 'cat-alkali-tanah' },
+      'logam-transisi': { label: 'Logam Transisi', color: '#93c5fd', cls: 'cat-logam-transisi' },
+      'pascatransisi': { label: 'Logam Pascatransisi', color: '#a5b4fc', cls: 'cat-pascatransisi' },
+      'metaloid': { label: 'Metaloid', color: '#5eead4', cls: 'cat-metaloid' },
+      'nonlogam': { label: 'Nonlogam', color: '#86efac', cls: 'cat-nonlogam' },
+      'halogen': { label: 'Halogen', color: '#fde047', cls: 'cat-halogen' },
+      'gas-mulia': { label: 'Gas Mulia', color: '#d8b4fe', cls: 'cat-gas-mulia' },
+      'lantanida': { label: 'Lantanida', color: '#f9a8d4', cls: 'cat-lantanida' },
+      'aktinida': { label: 'Aktinida', color: '#fda4af', cls: 'cat-aktinida' },
+      'tak-diketahui': { label: 'Belum Diketahui', color: '#cbd5e1', cls: 'cat-tak-diketahui' }
+    };
+
+    const RAW_ELEMENTS = [
+      [1, 'H', 'Hidrogen', 1.008, 1, 1, 'nonlogam'],
+      [2, 'He', 'Helium', 4.0026, 1, 18, 'gas-mulia'],
+      [3, 'Li', 'Litium', 6.94, 2, 1, 'alkali'],
+      [4, 'Be', 'Berilium', 9.0122, 2, 2, 'alkali-tanah'],
+      [5, 'B', 'Boron', 10.81, 2, 13, 'metaloid'],
+      [6, 'C', 'Karbon', 12.011, 2, 14, 'nonlogam'],
+      [7, 'N', 'Nitrogen', 14.007, 2, 15, 'nonlogam'],
+      [8, 'O', 'Oksigen', 15.999, 2, 16, 'nonlogam'],
+      [9, 'F', 'Fluor', 18.998, 2, 17, 'halogen'],
+      [10, 'Ne', 'Neon', 20.180, 2, 18, 'gas-mulia'],
+      [11, 'Na', 'Natrium', 22.990, 3, 1, 'alkali'],
+      [12, 'Mg', 'Magnesium', 24.305, 3, 2, 'alkali-tanah'],
+      [13, 'Al', 'Aluminium', 26.982, 3, 13, 'pascatransisi'],
+      [14, 'Si', 'Silikon', 28.085, 3, 14, 'metaloid'],
+      [15, 'P', 'Fosfor', 30.974, 3, 15, 'nonlogam'],
+      [16, 'S', 'Belerang', 32.06, 3, 16, 'nonlogam'],
+      [17, 'Cl', 'Klorin', 35.45, 3, 17, 'halogen'],
+      [18, 'Ar', 'Argon', 39.948, 3, 18, 'gas-mulia'],
+      [19, 'K', 'Kalium', 39.098, 4, 1, 'alkali'],
+      [20, 'Ca', 'Kalsium', 40.078, 4, 2, 'alkali-tanah'],
+      [21, 'Sc', 'Skandium', 44.956, 4, 3, 'logam-transisi'],
+      [22, 'Ti', 'Titanium', 47.867, 4, 4, 'logam-transisi'],
+      [23, 'V', 'Vanadium', 50.942, 4, 5, 'logam-transisi'],
+      [24, 'Cr', 'Kromium', 51.996, 4, 6, 'logam-transisi'],
+      [25, 'Mn', 'Mangan', 54.938, 4, 7, 'logam-transisi'],
+      [26, 'Fe', 'Besi', 55.845, 4, 8, 'logam-transisi'],
+      [27, 'Co', 'Kobalt', 58.933, 4, 9, 'logam-transisi'],
+      [28, 'Ni', 'Nikel', 58.693, 4, 10, 'logam-transisi'],
+      [29, 'Cu', 'Tembaga', 63.546, 4, 11, 'logam-transisi'],
+      [30, 'Zn', 'Seng', 65.38, 4, 12, 'logam-transisi'],
+      [31, 'Ga', 'Galium', 69.723, 4, 13, 'pascatransisi'],
+      [32, 'Ge', 'Germanium', 72.630, 4, 14, 'metaloid'],
+      [33, 'As', 'Arsenik', 74.922, 4, 15, 'metaloid'],
+      [34, 'Se', 'Selenium', 78.971, 4, 16, 'nonlogam'],
+      [35, 'Br', 'Bromin', 79.904, 4, 17, 'halogen'],
+      [36, 'Kr', 'Kripton', 83.798, 4, 18, 'gas-mulia'],
+      [37, 'Rb', 'Rubidium', 85.468, 5, 1, 'alkali'],
+      [38, 'Sr', 'Stronsium', 87.62, 5, 2, 'alkali-tanah'],
+      [39, 'Y', 'Itrium', 88.906, 5, 3, 'logam-transisi'],
+      [40, 'Zr', 'Zirkonium', 91.224, 5, 4, 'logam-transisi'],
+      [41, 'Nb', 'Niobium', 92.906, 5, 5, 'logam-transisi'],
+      [42, 'Mo', 'Molibdenum', 95.95, 5, 6, 'logam-transisi'],
+      [43, 'Tc', 'Teknesium', 98, 5, 7, 'logam-transisi'],
+      [44, 'Ru', 'Rutenium', 101.07, 5, 8, 'logam-transisi'],
+      [45, 'Rh', 'Rodium', 102.91, 5, 9, 'logam-transisi'],
+      [46, 'Pd', 'Paladium', 106.42, 5, 10, 'logam-transisi'],
+      [47, 'Ag', 'Perak', 107.87, 5, 11, 'logam-transisi'],
+      [48, 'Cd', 'Kadmium', 112.41, 5, 12, 'logam-transisi'],
+      [49, 'In', 'Indium', 114.82, 5, 13, 'pascatransisi'],
+      [50, 'Sn', 'Timah', 118.71, 5, 14, 'pascatransisi'],
+      [51, 'Sb', 'Antimon', 121.76, 5, 15, 'metaloid'],
+      [52, 'Te', 'Telurium', 127.60, 5, 16, 'metaloid'],
+      [53, 'I', 'Iodin', 126.90, 5, 17, 'halogen'],
+      [54, 'Xe', 'Xenon', 131.29, 5, 18, 'gas-mulia'],
+      [55, 'Cs', 'Sesium', 132.91, 6, 1, 'alkali'],
+      [56, 'Ba', 'Barium', 137.33, 6, 2, 'alkali-tanah'],
+      [57, 'La', 'Lantanum', 138.91, 9, 4, 'lantanida'],
+      [58, 'Ce', 'Serium', 140.12, 9, 5, 'lantanida'],
+      [59, 'Pr', 'Praseodimium', 140.91, 9, 6, 'lantanida'],
+      [60, 'Nd', 'Neodimium', 144.24, 9, 7, 'lantanida'],
+      [61, 'Pm', 'Prometium', 145, 9, 8, 'lantanida'],
+      [62, 'Sm', 'Samarium', 150.36, 9, 9, 'lantanida'],
+      [63, 'Eu', 'Europium', 151.96, 9, 10, 'lantanida'],
+      [64, 'Gd', 'Gadolinium', 157.25, 9, 11, 'lantanida'],
+      [65, 'Tb', 'Terbium', 158.93, 9, 12, 'lantanida'],
+      [66, 'Dy', 'Disprosium', 162.50, 9, 13, 'lantanida'],
+      [67, 'Ho', 'Holmium', 164.93, 9, 14, 'lantanida'],
+      [68, 'Er', 'Erbium', 167.26, 9, 15, 'lantanida'],
+      [69, 'Tm', 'Tulium', 168.93, 9, 16, 'lantanida'],
+      [70, 'Yb', 'Iterbium', 173.05, 9, 17, 'lantanida'],
+      [71, 'Lu', 'Lutesium', 174.97, 9, 18, 'lantanida'],
+      [72, 'Hf', 'Hafnium', 178.49, 6, 4, 'logam-transisi'],
+      [73, 'Ta', 'Tantalum', 180.95, 6, 5, 'logam-transisi'],
+      [74, 'W', 'Wolfram', 183.84, 6, 6, 'logam-transisi'],
+      [75, 'Re', 'Renium', 186.21, 6, 7, 'logam-transisi'],
+      [76, 'Os', 'Osmium', 190.23, 6, 8, 'logam-transisi'],
+      [77, 'Ir', 'Iridium', 192.22, 6, 9, 'logam-transisi'],
+      [78, 'Pt', 'Platina', 195.08, 6, 10, 'logam-transisi'],
+      [79, 'Au', 'Emas', 196.97, 6, 11, 'logam-transisi'],
+      [80, 'Hg', 'Raksa', 200.59, 6, 12, 'logam-transisi'],
+      [81, 'Tl', 'Talium', 204.38, 6, 13, 'pascatransisi'],
+      [82, 'Pb', 'Timbal', 207.2, 6, 14, 'pascatransisi'],
+      [83, 'Bi', 'Bismut', 208.98, 6, 15, 'pascatransisi'],
+      [84, 'Po', 'Polonium', 209, 6, 16, 'pascatransisi'],
+      [85, 'At', 'Astatin', 210, 6, 17, 'halogen'],
+      [86, 'Rn', 'Radon', 222, 6, 18, 'gas-mulia'],
+      [87, 'Fr', 'Fransium', 223, 7, 1, 'alkali'],
+      [88, 'Ra', 'Radium', 226, 7, 2, 'alkali-tanah'],
+      [89, 'Ac', 'Aktinium', 227, 10, 4, 'aktinida'],
+      [90, 'Th', 'Torium', 232.04, 10, 5, 'aktinida'],
+      [91, 'Pa', 'Protaktinium', 231.04, 10, 6, 'aktinida'],
+      [92, 'U', 'Uranium', 238.03, 10, 7, 'aktinida'],
+      [93, 'Np', 'Neptunium', 237, 10, 8, 'aktinida'],
+      [94, 'Pu', 'Plutonium', 244, 10, 9, 'aktinida'],
+      [95, 'Am', 'Amerisium', 243, 10, 10, 'aktinida'],
+      [96, 'Cm', 'Kurium', 247, 10, 11, 'aktinida'],
+      [97, 'Bk', 'Berkelium', 247, 10, 12, 'aktinida'],
+      [98, 'Cf', 'Kalifornium', 251, 10, 13, 'aktinida'],
+      [99, 'Es', 'Einsteinium', 252, 10, 14, 'aktinida'],
+      [100, 'Fm', 'Fermium', 257, 10, 15, 'aktinida'],
+      [101, 'Md', 'Mendelevium', 258, 10, 16, 'aktinida'],
+      [102, 'No', 'Nobelium', 259, 10, 17, 'aktinida'],
+      [103, 'Lr', 'Lawrensium', 266, 10, 18, 'aktinida'],
+      [104, 'Rf', 'Ruterfordium', 267, 7, 4, 'logam-transisi'],
+      [105, 'Db', 'Dubnium', 268, 7, 5, 'logam-transisi'],
+      [106, 'Sg', 'Seaborgium', 269, 7, 6, 'logam-transisi'],
+      [107, 'Bh', 'Bohrium', 270, 7, 7, 'logam-transisi'],
+      [108, 'Hs', 'Hasium', 277, 7, 8, 'logam-transisi'],
+      [109, 'Mt', 'Meitnerium', 278, 7, 9, 'tak-diketahui'],
+      [110, 'Ds', 'Darmstadtium', 281, 7, 10, 'tak-diketahui'],
+      [111, 'Rg', 'Roentgenium', 282, 7, 11, 'tak-diketahui'],
+      [112, 'Cn', 'Kopernisium', 285, 7, 12, 'tak-diketahui'],
+      [113, 'Nh', 'Nihonium', 286, 7, 13, 'tak-diketahui'],
+      [114, 'Fl', 'Flerovium', 289, 7, 14, 'tak-diketahui'],
+      [115, 'Mc', 'Moskovium', 290, 7, 15, 'tak-diketahui'],
+      [116, 'Lv', 'Livermorium', 293, 7, 16, 'tak-diketahui'],
+      [117, 'Ts', 'Tenesin', 294, 7, 17, 'tak-diketahui'],
+      [118, 'Og', 'Oganeson', 294, 7, 18, 'tak-diketahui']
+    ];
+
+    const SCHOOL_ROUNDED_AR = { Cl: 35.5, Cu: 63.5 };
+    const ELEMENTS = RAW_ELEMENTS.map(([number, symbol, name, mass, row, col, category]) => ({
+      number, symbol, name, mass, row, col, category
+    }));
+    const ELEMENT_MAP = Object.fromEntries(ELEMENTS.map(el => [el.symbol, el]));
+
+    const SUB_MAP = { '0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉' };
+    const NORM_MAP = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9' };
+
+    const globalRoundToggle = document.getElementById('globalRoundToggle');
+    let latestCalculatedMr = 0;
+
+    function getAr(el) {
+      if (!globalRoundToggle.checked) return el.mass;
+      if (SCHOOL_ROUNDED_AR[el.symbol] !== undefined) return SCHOOL_ROUNDED_AR[el.symbol];
+      return Math.round(el.mass);
+    }
+
+    function fmtNum(num, digits = 3) {
+      return Number(num.toFixed(digits)).toString();
+    }
+
+    function toSubscript(str) {
+      return String(str).replace(/[0-9]/g, d => SUB_MAP[d]);
+    }
+
+    function toNormalDigits(str) {
+      return String(str).replace(/[₀-₉]/g, d => NORM_MAP[d]);
+    }
+
+    function autoFormatFormula(str) {
+      let out = '';
+      let isCoefContext = true;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (ch === '·' || ch === '.' || ch === '*') {
+          out += '·';
+          isCoefContext = true;
+        } else if (/[0-9₀-₉]/.test(ch)) {
+          out += isCoefContext ? toNormalDigits(ch) : toSubscript(toNormalDigits(ch));
+        } else if (/[A-Za-z\)\]]/.test(ch)) {
+          out += ch;
+          isCoefContext = false;
+        } else {
+          out += ch;
+        }
+      }
+      return out;
+    }
+
+    function formatPrettyFormula(raw) {
+      if (!raw) return '—';
+      const escaped = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return escaped.replace(/([₀-₉]+)/g, m => `<sub>${toNormalDigits(m)}</sub>`);
+    }
+
+    function parseFormula(raw) {
+      const clean = toNormalDigits(raw).replace(/\s+/g, '');
+      if (!clean) return { counts: {}, warnings: [], errors: [] };
+
+      const totalCounts = {};
+      const warnings = [];
+      const errors = [];
+      const segments = clean.split(/[·.*]/);
+
+      segments.forEach(seg => {
+        if (!seg) return;
+        let pos = 0;
+        let segMultiplier = 1;
+        const leadNum = seg.match(/^(\d+)/);
+        if (leadNum) {
+          segMultiplier = parseInt(leadNum[1], 10);
+          pos = leadNum[1].length;
+        }
+
+        const stack = [{}];
+        while (pos < seg.length) {
+          const ch = seg[pos];
+          if (ch === '(' || ch === '[') {
+            stack.push({});
+            pos++;
+          } else if (ch === ')' || ch === ']') {
+            if (stack.length === 1) {
+              errors.push(`Tanda kurung tutup '${ch}' berlebih.`);
+              pos++;
+              continue;
+            }
+            pos++;
+            const numMatch = seg.slice(pos).match(/^(\d+)/);
+            const mult = numMatch ? parseInt(numMatch[1], 10) : 1;
+            if (numMatch) pos += numMatch[1].length;
+            const popped = stack.pop();
+            const top = stack[stack.length - 1];
+            for (const [sym, cnt] of Object.entries(popped)) {
+              top[sym] = (top[sym] || 0) + cnt * mult;
+            }
+          } else if (/[A-Z]/.test(ch)) {
+            const symMatch = seg.slice(pos).match(/^([A-Z][a-z]?)/);
+            const sym = symMatch[1];
+            pos += sym.length;
+            const numMatch = seg.slice(pos).match(/^(\d+)/);
+            const count = numMatch ? parseInt(numMatch[1], 10) : 1;
+            if (numMatch) pos += numMatch[1].length;
+            if (!ELEMENT_MAP[sym]) {
+              errors.push(`Lambang unsur '${sym}' tidak dikenali.`);
+            } else {
+              const top = stack[stack.length - 1];
+              top[sym] = (top[sym] || 0) + count;
+            }
+          } else if (/[a-z]/.test(ch)) {
+            errors.push(`Huruf kecil '${ch}' harus diawali huruf kapital lambang unsur.`);
+            pos++;
+          } else if (/\d/.test(ch)) {
+            errors.push(`Angka '${ch}' harus mengikuti unsur, kurung tutup, atau titik hidrat.`);
+            pos++;
+          } else {
+            errors.push(`Karakter '${ch}' tidak dikenali.`);
+            pos++;
+          }
+        }
+
+        if (stack.length > 1) {
+          warnings.push('Ada kurung buka "(" yang belum ditutup (dihitung indeks 1 sementara).');
+          while (stack.length > 1) {
+            const popped = stack.pop();
+            const top = stack[stack.length - 1];
+            for (const [sym, cnt] of Object.entries(popped)) {
+              top[sym] = (top[sym] || 0) + cnt;
+            }
+          }
+        }
+
+        for (const [sym, cnt] of Object.entries(stack[0])) {
+          totalCounts[sym] = (totalCounts[sym] || 0) + cnt * segMultiplier;
+        }
+      });
+
+      return { counts: totalCounts, warnings, errors };
+    }
+
+    // =========================================================================
+    // NAVIGASI 4 TAB
+    // =========================================================================
+    const navTabs = document.querySelectorAll('.nav-tab');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    function switchTab(tabId) {
+      navTabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
+      tabPanels.forEach(p => p.classList.toggle('active', p.id === tabId));
+    }
+
+    navTabs.forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // =========================================================================
+    // MENU 1: AR RATA-RATA (ISOTOP 2 s.d. 10)
+    // =========================================================================
+    let isoCount = 2;
+    let isoMode = 'calc-ar'; // 'calc-ar' | 'calc-mass' | 'calc-pct'
+    let isoRowsData = Array.from({ length: 10 }, () => ({ mass: '', pct: '' }));
+    let isoTargetMassIdx = 0; // untuk mode calc-mass
+    let isoTargetPctIndices = [0, 1]; // untuk mode calc-pct (maks 2 isotop jika N>2)
+
+    const isoCountBtnsEl = document.getElementById('isoCountBtns');
+    const isoModeBtnsEl = document.getElementById('isoModeBtns');
+    const isoRowsBody = document.getElementById('isoRowsBody');
+    const isoTargetArWrap = document.getElementById('isoTargetArWrap');
+    const isoKnownArInput = document.getElementById('isoKnownAr');
+    const isoActionColHeader = document.getElementById('isoActionColHeader');
+    const isoPctNote = document.getElementById('isoPctNote');
+    const isoResultTitle = document.getElementById('isoResultTitle');
+    const isoResultValue = document.getElementById('isoResultValue');
+    const isoFormulaDetail = document.getElementById('isoFormulaDetail');
+    const isoTotalPctDisplay = document.getElementById('isoTotalPctDisplay');
+    const isoStatusMsg = document.getElementById('isoStatusMsg');
+
+    function renderIsoCountButtons() {
+      isoCountBtnsEl.innerHTML = '';
+      for (let n = 2; n <= 10; n++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `iso-count-btn ${n === isoCount ? 'active' : ''}`;
+        b.textContent = n;
+        b.addEventListener('click', () => {
+          isoCount = n;
+          if (isoTargetMassIdx >= n) isoTargetMassIdx = 0;
+          isoTargetPctIndices = isoTargetPctIndices.filter(i => i < n);
+          while (isoTargetPctIndices.length < 2) {
+            const candidate = [0, 1, 2].find(x => x < n && !isoTargetPctIndices.includes(x));
+            if (candidate !== undefined) isoTargetPctIndices.push(candidate);
+            else break;
+          }
+          renderIsoCountButtons();
+          renderIsoTable();
+          calculateIsotopes();
+        });
+        isoCountBtnsEl.appendChild(b);
+      }
+    }
+
+    function renderIsoTable() {
+      isoTargetArWrap.style.display = isoMode === 'calc-ar' ? 'none' : 'block';
+      const showActionCol = isoMode === 'calc-mass' || (isoMode === 'calc-pct' && isoCount > 2);
+      isoActionColHeader.style.display = showActionCol ? 'table-cell' : 'none';
+
+      if (isoMode === 'calc-pct') {
+        isoPctNote.style.display = 'block';
+        isoPctNote.textContent = isoCount === 2
+          ? 'Mode 2 Isotop: Masukkan Ar Rata-rata serta Massa Atom 1 & 2, maka persentase kedua isotop otomatis dihitung.'
+          : 'Mode 3–10 Isotop: Centang 2 isotop yang persentasenya ingin dicari, lalu isi semua Massa Atom dan persentase isotop lainnya.';
+      } else {
+        isoPctNote.style.display = 'none';
+      }
+
+      isoRowsBody.innerHTML = '';
+      for (let i = 0; i < isoCount; i++) {
+        const tr = document.createElement('tr');
+        const isMassTarget = isoMode === 'calc-mass' && isoTargetMassIdx === i;
+        const isPctTarget = isoMode === 'calc-pct' && (isoCount === 2 || isoTargetPctIndices.includes(i));
+
+        tr.innerHTML = `
+          <td><strong>Isotop ${i + 1}</strong></td>
+          <td>
+            <input type="number" step="any" min="0" class="input-control iso-mass-in" data-idx="${i}"
+              value="${isMassTarget ? '' : isoRowsData[i].mass}"
+              placeholder="${isMassTarget ? 'Dihitung otomatis' : 'Massa atom...'}"
+              ${isMassTarget ? 'disabled' : ''} />
+          </td>
+          <td>
+            <input type="number" step="any" min="0" max="100" class="input-control iso-pct-in" data-idx="${i}"
+              value="${isPctTarget ? '' : isoRowsData[i].pct}"
+              placeholder="${isPctTarget ? 'Dihitung otomatis' : 'Persen (%)...'}"
+              ${isPctTarget ? 'disabled' : ''} />
+          </td>
+          ${showActionCol ? `
+            <td>
+              ${isoMode === 'calc-mass'
+                ? `<label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.82rem; font-weight:600;">
+                     <input type="radio" name="isoTargetMass" value="${i}" ${isMassTarget ? 'checked' : ''} />
+                     Cari massa ini
+                   </label>`
+                : `<label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.82rem; font-weight:600;">
+                     <input type="checkbox" class="iso-pct-target-chk" value="${i}" ${isPctTarget ? 'checked' : ''} />
+                     Cari % ini
+                   </label>`
+              }
+            </td>` : ''}
+        `;
+        isoRowsBody.appendChild(tr);
+      }
+
+      // Bind inputs
+      isoRowsBody.querySelectorAll('.iso-mass-in').forEach(inp => {
+        inp.addEventListener('input', e => {
+          isoRowsData[Number(e.target.dataset.idx)].mass = e.target.value;
+          calculateIsotopes();
+        });
+      });
+
+      isoRowsBody.querySelectorAll('.iso-pct-in').forEach(inp => {
+        inp.addEventListener('input', e => {
+          isoRowsData[Number(e.target.dataset.idx)].pct = e.target.value;
+          calculateIsotopes();
+        });
+      });
+
+      isoRowsBody.querySelectorAll('input[name="isoTargetMass"]').forEach(radio => {
+        radio.addEventListener('change', e => {
+          isoTargetMassIdx = Number(e.target.value);
+          renderIsoTable();
+          calculateIsotopes();
+        });
+      });
+
+      isoRowsBody.querySelectorAll('.iso-pct-target-chk').forEach(chk => {
+        chk.addEventListener('change', e => {
+          const idx = Number(e.target.value);
+          if (e.target.checked) {
+            if (!isoTargetPctIndices.includes(idx)) {
+              if (isoTargetPctIndices.length >= 2) isoTargetPctIndices.shift();
+              isoTargetPctIndices.push(idx);
+            }
+          } else {
+            if (isoTargetPctIndices.length <= 2) {
+              // Tetap wajib 2 target untuk solusi unik sistem linear
+              e.target.checked = true;
+              return;
+            }
+          }
+          renderIsoTable();
+          calculateIsotopes();
+        });
+      });
+    }
+
+    function calculateIsotopes() {
+      isoStatusMsg.className = 'status-msg';
+      isoStatusMsg.textContent = '';
+
+      if (isoMode === 'calc-ar') {
+        isoResultTitle.textContent = 'Hasil Ar Rata-rata';
+        let sumMP = 0;
+        let sumPct = 0;
+        let filled = 0;
+
+        for (let i = 0; i < isoCount; i++) {
+          const m = parseFloat(isoRowsData[i].mass);
+          const p = parseFloat(isoRowsData[i].pct);
+          if (!isNaN(m) && !isNaN(p)) {
+            sumMP += m * p;
+            sumPct += p;
+            filled++;
+          } else if (!isNaN(p)) {
+            sumPct += p;
+          }
+        }
+
+        isoTotalPctDisplay.textContent = `${fmtNum(sumPct, 4)}%`;
+
+        if (filled === 0) {
+          isoResultValue.textContent = '—';
+          isoFormulaDetail.textContent = 'Isi massa atom dan persentase setiap isotop.';
+          return;
+        }
+
+        const ar = sumMP / 100;
+        isoResultValue.textContent = `${fmtNum(ar, 4)} sma`;
+        isoFormulaDetail.textContent = `Ar = Σ(massa × %) / 100 = ${fmtNum(sumMP, 4)} / 100`;
+
+        if (filled < isoCount) {
+          isoStatusMsg.className = 'status-msg status-warn';
+          isoStatusMsg.textContent = 'ℹ️ Lengkapi semua baris massa dan persentase isotop.';
+        } else if (Math.abs(sumPct - 100) > 0.05) {
+          isoStatusMsg.className = 'status-msg status-warn';
+          isoStatusMsg.textContent = `⚠️ Total persentase adalah ${fmtNum(sumPct, 3)}% (seharusnya 100%).`;
+        } else {
+          isoStatusMsg.className = 'status-msg status-ok';
+          isoStatusMsg.textContent = '✅ Total persentase valid (100%).';
+        }
+
+      } else if (isoMode === 'calc-mass') {
+        isoResultTitle.textContent = `Massa Atom Isotop ${isoTargetMassIdx + 1}`;
+        const knownAr = parseFloat(isoKnownArInput.value);
+        let sumPct = 0;
+        let otherMP = 0;
+        let ready = !isNaN(knownAr);
+
+        for (let i = 0; i < isoCount; i++) {
+          const p = parseFloat(isoRowsData[i].pct);
+          if (isNaN(p)) ready = false;
+          else sumPct += p;
+
+          if (i !== isoTargetMassIdx) {
+            const m = parseFloat(isoRowsData[i].mass);
+            if (isNaN(m) || isNaN(p)) ready = false;
+            else otherMP += m * p;
+          }
+        }
+
+        isoTotalPctDisplay.textContent = `${fmtNum(sumPct, 4)}%`;
+
+        const targetPct = parseFloat(isoRowsData[isoTargetMassIdx].pct);
+        if (!ready || isNaN(targetPct)) {
+          isoResultValue.textContent = '—';
+          isoFormulaDetail.textContent = 'Isi Ar rata-rata, semua persentase, dan massa isotop lainnya.';
+          return;
+        }
+
+        if (targetPct <= 0) {
+          isoResultValue.textContent = 'Error';
+          isoStatusMsg.className = 'status-msg status-err';
+          isoStatusMsg.textContent = '⚠️ Persentase isotop yang dicari harus lebih besar dari 0%.';
+          return;
+        }
+
+        const solvedMass = (100 * knownAr - otherMP) / targetPct;
+        const targetInput = isoRowsBody.querySelector(`.iso-mass-in[data-idx="${isoTargetMassIdx}"]`);
+        if (targetInput) targetInput.value = fmtNum(solvedMass, 4);
+
+        isoResultValue.textContent = `${fmtNum(solvedMass, 4)} sma`;
+        isoFormulaDetail.textContent = `Massa Isotop ${isoTargetMassIdx + 1} = (100 × ${knownAr} − ${fmtNum(otherMP, 4)}) / ${targetPct}`;
+
+        if (solvedMass < 0) {
+          isoStatusMsg.className = 'status-msg status-err';
+          isoStatusMsg.textContent = '⚠️ Hasil massa negatif, periksa kembali data Ar atau persentase Anda.';
+        } else if (Math.abs(sumPct - 100) > 0.05) {
+          isoStatusMsg.className = 'status-msg status-warn';
+          isoStatusMsg.textContent = `⚠️ Total persentase saat ini ${fmtNum(sumPct, 3)}% (seharusnya 100%).`;
+        } else {
+          isoStatusMsg.className = 'status-msg status-ok';
+          isoStatusMsg.textContent = '✅ Perhitungan massa isotop berhasil.';
+        }
+
+      } else if (isoMode === 'calc-pct') {
+        const knownAr = parseFloat(isoKnownArInput.value);
+        const [idxA, idxB] = isoCount === 2 ? [0, 1] : isoTargetPctIndices;
+        isoResultTitle.textContent = `Persentase Isotop ${idxA + 1} & Isotop ${idxB + 1}`;
+
+        let ready = !isNaN(knownAr);
+        let remPct = 100;
+        let remMP = 100 * (isNaN(knownAr) ? 0 : knownAr);
+
+        for (let i = 0; i < isoCount; i++) {
+          const m = parseFloat(isoRowsData[i].mass);
+          if (isNaN(m)) ready = false;
+          if (i !== idxA && i !== idxB) {
+            const p = parseFloat(isoRowsData[i].pct);
+            if (isNaN(p)) ready = false;
+            else if (!isNaN(m)) {
+              remPct -= p;
+              remMP -= m * p;
+            }
+          }
+        }
+
+        if (!ready) {
+          isoResultValue.textContent = '—';
+          isoTotalPctDisplay.textContent = '—';
+          isoFormulaDetail.textContent = 'Isi Ar rata-rata dan seluruh massa atom isotop.';
+          return;
+        }
+
+        const mA = parseFloat(isoRowsData[idxA].mass);
+        const mB = parseFloat(isoRowsData[idxB].mass);
+
+        if (Math.abs(mA - mB) < 1e-9) {
+          isoResultValue.textContent = 'Error';
+          isoStatusMsg.className = 'status-msg status-err';
+          isoStatusMsg.textContent = '⚠️ Massa kedua isotop target tidak boleh sama.';
+          return;
+        }
+
+        const pA = (remMP - mB * remPct) / (mA - mB);
+        const pB = remPct - pA;
+
+        const inpA = isoRowsBody.querySelector(`.iso-pct-in[data-idx="${idxA}"]`);
+        const inpB = isoRowsBody.querySelector(`.iso-pct-in[data-idx="${idxB}"]`);
+        if (inpA) inpA.value = fmtNum(pA, 3);
+        if (inpB) inpB.value = fmtNum(pB, 3);
+
+        isoResultValue.textContent = `${fmtNum(pA, 3)}% & ${fmtNum(pB, 3)}%`;
+        isoTotalPctDisplay.textContent = '100%';
+        isoFormulaDetail.textContent = `Isotop ${idxA + 1}: ${fmtNum(pA, 3)}% | Isotop ${idxB + 1}: ${fmtNum(pB, 3)}%`;
+
+        if (pA < -0.01 || pB < -0.01 || pA > 100.01 || pB > 100.01) {
+          isoStatusMsg.className = 'status-msg status-err';
+          isoStatusMsg.textContent = '⚠️ Nilai Ar rata-rata di luar rentang massa isotop sehingga persen tidak valid.';
+        } else {
+          isoStatusMsg.className = 'status-msg status-ok';
+          isoStatusMsg.textContent = '✅ Persentase isotop berhasil dihitung.';
+        }
+      }
+    }
+
+    isoModeBtnsEl.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        isoModeBtnsEl.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        isoMode = btn.dataset.isomode;
+        renderIsoTable();
+        calculateIsotopes();
+      });
+    });
+
+    isoKnownArInput.addEventListener('input', calculateIsotopes);
+
+    document.getElementById('isoExCl').addEventListener('click', () => {
+      isoCount = 2;
+      isoRowsData[0] = { mass: '34.969', pct: '75.77' };
+      isoRowsData[1] = { mass: '36.966', pct: '24.23' };
+      isoKnownArInput.value = '35.45';
+      renderIsoCountButtons();
+      renderIsoTable();
+      calculateIsotopes();
+    });
+
+    document.getElementById('isoExMg').addEventListener('click', () => {
+      isoCount = 3;
+      isoRowsData[0] = { mass: '23.985', pct: '78.99' };
+      isoRowsData[1] = { mass: '24.986', pct: '10.00' };
+      isoRowsData[2] = { mass: '25.983', pct: '11.01' };
+      isoKnownArInput.value = '24.305';
+      renderIsoCountButtons();
+      renderIsoTable();
+      calculateIsotopes();
+    });
+
+    document.getElementById('isoResetBtn').addEventListener('click', () => {
+      isoRowsData = Array.from({ length: 10 }, () => ({ mass: '', pct: '' }));
+      isoKnownArInput.value = '';
+      renderIsoTable();
+      calculateIsotopes();
+    });
+
+    // =========================================================================
+    // REUSABLE COMPOUND + PERIODIC TABLE WORKSPACE (UNTUK MENU 2 & MENU 4)
+    // =========================================================================
+    function createCompoundWorkspace(cfg) {
+      let activeCat = null;
+      let hydrateCoefMode = false;
+      let cellMap = {};
+
+      const formulaInput = document.getElementById(cfg.inputId);
+      const prettyEl = document.getElementById(cfg.prettyId);
+      const statusEl = document.getElementById(cfg.statusId);
+      const hydrateBtn = document.getElementById(cfg.hydrateBtnId);
+      const modeToggleBtn = document.getElementById(cfg.modeToggleId);
+      const numBtns = document.querySelectorAll(cfg.numBtnSelector);
+      const searchInput = document.getElementById(cfg.searchId);
+      const legendEl = document.getElementById(cfg.legendId);
+      const ptableEl = document.getElementById(cfg.ptableId);
+      const detailBadge = document.getElementById(cfg.detailBadgeId);
+      const detailTitle = document.getElementById(cfg.detailTitleId);
+      const detailMeta = document.getElementById(cfg.detailMetaId);
+
+      function setHydrateMode(enabled) {
+        hydrateCoefMode = enabled;
+        hydrateBtn.classList.toggle('active', enabled);
+        modeToggleBtn.classList.toggle('hydrate-on', enabled);
+        modeToggleBtn.textContent = enabled
+          ? 'Mode: Koefisien Hidrat (Angka Besar 0–9)'
+          : 'Mode: Indeks Kecil (₀–₉)';
+        numBtns.forEach(btn => {
+          const d = btn.dataset.digit;
+          btn.textContent = enabled ? d : toSubscript(d);
+          btn.classList.toggle('hydrate-active', enabled);
+        });
+      }
+
+      function showDetail(el) {
+        detailBadge.className = `detail-badge ${CATEGORIES[el.category].cls}`;
+        detailBadge.innerHTML = `<span class="num">${el.number}</span><span class="sym">${el.symbol}</span>`;
+        detailTitle.textContent = `${el.name} (${el.symbol})`;
+        detailMeta.textContent = `Nomor Atom: ${el.number} • Massa Atom (Ar): ${getAr(el)} • ${CATEGORIES[el.category].label}`;
+      }
+
+      function addElement(symbol) {
+        let val = formulaInput.value.trim();
+        const match = val.match(/([A-Z][a-z]?)([0-9₀-₉]*)$/);
+        if (match && match[1] === symbol) {
+          const currentCount = match[2] ? parseInt(toNormalDigits(match[2]), 10) : 1;
+          val = val.slice(0, match.index) + symbol + toSubscript(currentCount + 1);
+        } else {
+          val += symbol;
+        }
+        formulaInput.value = val;
+        setHydrateMode(false);
+        recalculate();
+      }
+
+      function renderLegend() {
+        legendEl.innerHTML = '';
+        Object.entries(CATEGORIES).forEach(([key, info]) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = `legend-item ${info.cls}`;
+          item.dataset.cat = key;
+          item.innerHTML = `<span class="legend-dot" style="background:${info.color}; border:1px solid rgba(0,0,0,0.2)"></span>${info.label}`;
+          item.addEventListener('click', () => {
+            activeCat = activeCat === key ? null : key;
+            filterTable();
+          });
+          legendEl.appendChild(item);
+        });
+      }
+
+      function renderTable() {
+        ptableEl.innerHTML = '';
+        cellMap = {};
+
+        const lanthPh = document.createElement('div');
+        lanthPh.className = 'series-placeholder';
+        lanthPh.style.gridRow = '6';
+        lanthPh.style.gridColumn = '3';
+        lanthPh.innerHTML = '<span>57–71</span><span style="font-size:0.55rem">Lantanida</span>';
+        ptableEl.appendChild(lanthPh);
+
+        const actPh = document.createElement('div');
+        actPh.className = 'series-placeholder';
+        actPh.style.gridRow = '7';
+        actPh.style.gridColumn = '3';
+        actPh.innerHTML = '<span>89–103</span><span style="font-size:0.55rem">Aktinida</span>';
+        ptableEl.appendChild(actPh);
+
+        const lanthLbl = document.createElement('div');
+        lanthLbl.className = 'series-label';
+        lanthLbl.style.gridRow = '9';
+        lanthLbl.textContent = 'Lantanida (57–71)';
+        ptableEl.appendChild(lanthLbl);
+
+        const actLbl = document.createElement('div');
+        actLbl.className = 'series-label';
+        actLbl.style.gridRow = '10';
+        actLbl.textContent = 'Aktinida (89–103)';
+        ptableEl.appendChild(actLbl);
+
+        ELEMENTS.forEach(el => {
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = `el-cell ${CATEGORIES[el.category].cls}`;
+          cell.style.gridRow = el.row;
+          cell.style.gridColumn = el.col;
+          cell.title = `${el.number} - ${el.name} (${el.symbol}) | Ar: ${getAr(el)}`;
+          cell.innerHTML = `
+            <div class="el-top">
+              <span>${el.number}</span>
+              <span class="el-mass" data-mass-for="${el.symbol}">${getAr(el)}</span>
+            </div>
+            <div class="el-sym">${el.symbol}</div>
+            <div class="el-name">${el.name}</div>
+          `;
+          cell.addEventListener('mouseenter', () => showDetail(el));
+          cell.addEventListener('click', () => {
+            showDetail(el);
+            addElement(el.symbol);
+          });
+          cellMap[el.symbol] = cell;
+          ptableEl.appendChild(cell);
+        });
+      }
+
+      function filterTable() {
+        const q = searchInput.value.trim().toLowerCase();
+        legendEl.querySelectorAll('.legend-item').forEach(item => {
+          item.classList.toggle('inactive', Boolean(activeCat && item.dataset.cat !== activeCat));
+        });
+        ELEMENTS.forEach(el => {
+          const cell = cellMap[el.symbol];
+          if (!cell) return;
+          const okCat = !activeCat || el.category === activeCat;
+          const okSearch = !q || el.name.toLowerCase().includes(q) || el.symbol.toLowerCase().includes(q) || String(el.number) === q;
+          cell.classList.toggle('dimmed', !(okCat && okSearch));
+          cell.classList.toggle('highlighted', Boolean(q && okSearch));
+        });
+      }
+
+      function refreshMasses() {
+        ELEMENTS.forEach(el => {
+          const cell = cellMap[el.symbol];
+          if (!cell) return;
+          const massEl = cell.querySelector(`[data-mass-for="${el.symbol}"]`);
+          if (massEl) massEl.textContent = getAr(el);
+          cell.title = `${el.number} - ${el.name} (${el.symbol}) | Ar: ${getAr(el)}`;
+        });
+        recalculate();
+      }
+
+      function recalculate() {
+        const raw = formulaInput.value;
+        prettyEl.innerHTML = formatPrettyFormula(raw);
+        const { counts, warnings, errors } = parseFormula(raw);
+
+        Object.values(cellMap).forEach(cell => {
+          const old = cell.querySelector('.el-count-badge');
+          if (old) old.remove();
+        });
+
+        let totalMr = 0;
+        const rows = [];
+        Object.entries(counts).forEach(([sym, count]) => {
+          if (count <= 0) return;
+          const el = ELEMENT_MAP[sym];
+          if (!el) return;
+          const ar = getAr(el);
+          const subtotal = count * ar;
+          totalMr += subtotal;
+          rows.push({ el, count, ar, subtotal });
+          const cell = cellMap[sym];
+          if (cell) {
+            const b = document.createElement('span');
+            b.className = 'el-count-badge';
+            b.textContent = count;
+            cell.appendChild(b);
+          }
+        });
+
+        if (errors.length > 0) {
+          statusEl.className = 'status-msg status-err';
+          statusEl.textContent = '⚠️ ' + errors[0];
+        } else if (warnings.length > 0) {
+          statusEl.className = 'status-msg status-warn';
+          statusEl.textContent = 'ℹ️ ' + warnings[0];
+        } else {
+          statusEl.className = 'status-msg';
+          statusEl.textContent = '';
+        }
+
+        cfg.onResult({ raw, totalMr, rows });
+      }
+
+      // Wire events
+      formulaInput.addEventListener('input', () => {
+        const pos = formulaInput.selectionStart;
+        const formatted = autoFormatFormula(formulaInput.value);
+        if (formatted !== formulaInput.value) {
+          formulaInput.value = formatted;
+          if (pos !== null) formulaInput.setSelectionRange(pos, pos);
+        }
+        setHydrateMode(/·\d*$/.test(formulaInput.value));
+        recalculate();
+      });
+
+      document.getElementById(cfg.backspaceId).addEventListener('click', () => {
+        if (!formulaInput.value) return;
+        formulaInput.value = formulaInput.value.slice(0, -1);
+        setHydrateMode(/·\d*$/.test(formulaInput.value));
+        recalculate();
+      });
+
+      document.getElementById(cfg.clearId).addEventListener('click', () => {
+        formulaInput.value = '';
+        setHydrateMode(false);
+        recalculate();
+        formulaInput.focus();
+      });
+
+      document.querySelectorAll(cfg.symSelector).forEach(btn => {
+        btn.addEventListener('click', () => {
+          formulaInput.value += btn.dataset[cfg.symAttr];
+          setHydrateMode(false);
+          recalculate();
+        });
+      });
+
+      hydrateBtn.addEventListener('click', () => {
+        const val = formulaInput.value;
+        formulaInput.value = (val && !val.endsWith('·')) ? val + '·' : (val || '·');
+        setHydrateMode(true);
+        recalculate();
+      });
+
+      modeToggleBtn.addEventListener('click', () => setHydrateMode(!hydrateCoefMode));
+
+      numBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = btn.dataset.digit;
+          formulaInput.value += hydrateCoefMode ? d : toSubscript(d);
+          recalculate();
+        });
+      });
+
+      searchInput.addEventListener('input', filterTable);
+
+      renderLegend();
+      renderTable();
+      setHydrateMode(false);
+      recalculate();
+
+      return {
+        setFormula(str) {
+          formulaInput.value = str;
+          setHydrateMode(false);
+          recalculate();
+        },
+        getFormula() {
+          return formulaInput.value;
+        },
+        refreshMasses,
+        recalculate
+      };
+    }
+
+    // =========================================================================
+    // INIT MENU 2: HITUNG MR
+    // =========================================================================
+    const mrValueEl = document.getElementById('mrValue');
+    const mrBreakdownBody = document.getElementById('mrBreakdownBody');
+    const pullMrPreview = document.getElementById('pullMrPreview');
+
+    const mrWorkspace = createCompoundWorkspace({
+      inputId: 'mrFormulaInput',
+      prettyId: 'mrPretty',
+      statusId: 'mrStatusMsg',
+      hydrateBtnId: 'mrHydrateBtn',
+      modeToggleId: 'mrModeToggle',
+      numBtnSelector: '.mr-num',
+      backspaceId: 'mrBackspaceBtn',
+      clearId: 'mrClearBtn',
+      symSelector: '[data-mr-sym]',
+      symAttr: 'mrSym',
+      searchId: 'mrSearchInput',
+      legendId: 'mrLegend',
+      ptableId: 'mrPtable',
+      detailBadgeId: 'mrDetailBadge',
+      detailTitleId: 'mrDetailTitle',
+      detailMetaId: 'mrDetailMeta',
+      onResult({ totalMr, rows }) {
+        latestCalculatedMr = totalMr;
+        const formattedMr = totalMr > 0 ? fmtNum(totalMr, 3) : '0';
+        mrValueEl.textContent = formattedMr;
+        pullMrPreview.textContent = formattedMr;
+
+        if (rows.length === 0) {
+          mrBreakdownBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b; padding:20px;">Belum ada unsur dipilih.</td></tr>';
+        } else {
+          mrBreakdownBody.innerHTML = rows.map(r => {
+            const pct = totalMr > 0 ? ((r.subtotal / totalMr) * 100).toFixed(2) : '0.00';
+            return `
+              <tr>
+                <td><strong>${r.el.symbol}</strong> <span style="color:#64748b; font-size:0.76rem;">(${r.el.name})</span></td>
+                <td><strong>${r.count}</strong></td>
+                <td>${r.ar}</td>
+                <td><strong>${fmtNum(r.subtotal, 3)}</strong></td>
+                <td>${pct}%</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+    });
+
+    document.querySelectorAll('.mr-ex').forEach(btn => {
+      btn.addEventListener('click', () => mrWorkspace.setFormula(btn.dataset.formula));
+    });
+
+    document.getElementById('mrCopyBtn').addEventListener('click', async () => {
+      const text = mrWorkspace.getFormula().trim();
+      const mr = mrValueEl.textContent;
+      if (!text || mr === '0') return;
+      const str = `Mr ${text} = ${mr} g/mol`;
+      try {
+        await navigator.clipboard.writeText(str);
+        const b = document.getElementById('mrCopyBtn');
+        b.textContent = '✅ Tersalin!';
+        setTimeout(() => { b.textContent = '📋 Salin'; }, 1500);
+      } catch {
+        alert(str);
+      }
+    });
+
+    document.getElementById('sendMrToMolBtn').addEventListener('click', () => {
+      if (latestCalculatedMr > 0) {
+        molMrInput.value = fmtNum(latestCalculatedMr, 3);
+      }
+      switchTab('tab-mol');
+      calculateMol();
+    });
+
+    // =========================================================================
+    // MENU 3: HITUNG MOL
+    // =========================================================================
+    let molMode = 'find-mol';
+    const molMassGroup = document.getElementById('molMassGroup');
+    const molMrGroup = document.getElementById('molMrGroup');
+    const molNGroup = document.getElementById('molNGroup');
+    const molMassInput = document.getElementById('molMassInput');
+    const molMrInput = document.getElementById('molMrInput');
+    const molNInput = document.getElementById('molNInput');
+    const molResultLabel = document.getElementById('molResultLabel');
+    const molResultValue = document.getElementById('molResultValue');
+    const molFormulaSteps = document.getElementById('molFormulaSteps');
+    const molParticlesVal = document.getElementById('molParticlesVal');
+    const molStpVal = document.getElementById('molStpVal');
+    const molRtpVal = document.getElementById('molRtpVal');
+
+    function updateMolVisibility() {
+      molMassGroup.style.display = molMode === 'find-mass' ? 'none' : 'block';
+      molMrGroup.style.display = molMode === 'find-mr' ? 'none' : 'block';
+      molNGroup.style.display = molMode === 'find-mol' ? 'none' : 'block';
+    }
+
+    function calculateMol() {
+      const m = parseFloat(molMassInput.value);
+      const mr = parseFloat(molMrInput.value);
+      const n = parseFloat(molNInput.value);
+      let computedMol = 0;
+
+      if (molMode === 'find-mol') {
+        molResultLabel.textContent = 'Jumlah Mol (n)';
+        if (isNaN(m) || isNaN(mr) || mr <= 0) {
+          molResultValue.textContent = '0 mol';
+          molFormulaSteps.textContent = 'Masukkan massa (gram) dan Mr (g/mol > 0) untuk menghitung mol.';
+        } else {
+          computedMol = m / mr;
+          molResultValue.textContent = `${fmtNum(computedMol, 5)} mol`;
+          molFormulaSteps.textContent = `n = Massa / Mr = ${m} g / ${mr} g/mol = ${fmtNum(computedMol, 5)} mol`;
+        }
+      } else if (molMode === 'find-mass') {
+        molResultLabel.textContent = 'Massa Zat (m)';
+        if (isNaN(n) || isNaN(mr)) {
+          molResultValue.textContent = '0 gram';
+          molFormulaSteps.textContent = 'Masukkan jumlah mol dan Mr untuk menghitung massa.';
+        } else {
+          const mass = n * mr;
+          computedMol = n;
+          molResultValue.textContent = `${fmtNum(mass, 4)} gram`;
+          molFormulaSteps.textContent = `m = n × Mr = ${n} mol × ${mr} g/mol = ${fmtNum(mass, 4)} gram`;
+        }
+      } else {
+        molResultLabel.textContent = 'Massa Molekul Relatif (Mr)';
+        if (isNaN(m) || isNaN(n) || n <= 0) {
+          molResultValue.textContent = '0 g/mol';
+          molFormulaSteps.textContent = 'Masukkan massa (gram) dan jumlah mol (> 0) untuk menghitung Mr.';
+        } else {
+          const calcMr = m / n;
+          computedMol = n;
+          molResultValue.textContent = `${fmtNum(calcMr, 4)} g/mol`;
+          molFormulaSteps.textContent = `Mr = Massa / n = ${m} g / ${n} mol = ${fmtNum(calcMr, 4)} g/mol`;
+        }
+      }
+
+      if (computedMol > 0) {
+        const particles = computedMol * 6.022e23;
+        molParticlesVal.textContent = `${particles.toExponential(3)} partikel`;
+        molStpVal.textContent = `${fmtNum(computedMol * 22.4, 4)} Liter`;
+        molRtpVal.textContent = `${fmtNum(computedMol * 24, 4)} Liter`;
+      } else {
+        molParticlesVal.textContent = '0 molekul/partikel';
+        molStpVal.textContent = '0 Liter';
+        molRtpVal.textContent = '0 Liter';
+      }
+    }
+
+    document.getElementById('molModeBtns').querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('molModeBtns').querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        molMode = btn.dataset.molmode;
+        updateMolVisibility();
+        calculateMol();
+      });
+    });
+
+    [molMassInput, molMrInput, molNInput].forEach(inp => inp.addEventListener('input', calculateMol));
+
+    document.getElementById('pullMrBtn').addEventListener('click', () => {
+      if (latestCalculatedMr > 0) {
+        molMrInput.value = fmtNum(latestCalculatedMr, 3);
+        calculateMol();
+      } else {
+        alert('Belum ada Mr yang dihitung pada Tab 2 (Hitung Mr).');
+      }
+    });
+
+    document.getElementById('molResetBtn').addEventListener('click', () => {
+      molMassInput.value = '';
+      molMrInput.value = '';
+      molNInput.value = '';
+      calculateMol();
+    });
+
+    // =========================================================================
+    // INIT MENU 4: PERSEN MASSA / BANYAK MASSA TIAP UNSUR
+    // =========================================================================
+    let kadarBasis = 'percent'; // 'percent' | 'mass'
+    const kadarTotalInput = document.getElementById('kadarTotalInput');
+    const kadarTotalLabel = document.getElementById('kadarTotalLabel');
+    const kadarMrValue = document.getElementById('kadarMrValue');
+    const kadarResultHeading = document.getElementById('kadarResultHeading');
+    const kadarOutputColHeader = document.getElementById('kadarOutputColHeader');
+    const kadarBreakdownBody = document.getElementById('kadarBreakdownBody');
+
+    const kadarWorkspace = createCompoundWorkspace({
+      inputId: 'kadarFormulaInput',
+      prettyId: 'kadarPretty',
+      statusId: 'kadarStatusMsg',
+      hydrateBtnId: 'kadarHydrateBtn',
+      modeToggleId: 'kadarModeToggle',
+      numBtnSelector: '.kadar-num',
+      backspaceId: 'kadarBackspaceBtn',
+      clearId: 'kadarClearBtn',
+      symSelector: '[data-kadar-sym]',
+      symAttr: 'kadarSym',
+      searchId: 'kadarSearchInput',
+      legendId: 'kadarLegend',
+      ptableId: 'kadarPtable',
+      detailBadgeId: 'kadarDetailBadge',
+      detailTitleId: 'kadarDetailTitle',
+      detailMetaId: 'kadarDetailMeta',
+      onResult({ totalMr, rows }) {
+        const mrText = totalMr > 0 ? fmtNum(totalMr, 3) : '0';
+        kadarMrValue.innerHTML = `${mrText} <span style="font-size:0.84rem; font-weight:600; color:#475569;">g/mol</span>`;
+
+        const totalBasisVal = parseFloat(kadarTotalInput.value);
+        const validTotal = !isNaN(totalBasisVal) && totalBasisVal >= 0 ? totalBasisVal : 0;
+
+        if (rows.length === 0 || totalMr <= 0) {
+          kadarBreakdownBody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#64748b; padding:22px;">Susun senyawa menggunakan tabel periodik di bawah untuk melihat rincian tiap unsur.</td></tr>';
+          return;
+        }
+
+        let sumOutput = 0;
+        const rowsHtml = rows.map(r => {
+          const frac = r.subtotal / totalMr;
+          const pct = frac * 100;
+          const outVal = frac * validTotal;
+          sumOutput += outVal;
+          const barWidth = Math.min(100, Math.max(0, pct)).toFixed(1);
+
+          return `
+            <tr>
+              <td>
+                <strong>${r.el.symbol}</strong>
+                <span style="color:#64748b; font-size:0.78rem;">(${r.el.name})</span>
+              </td>
+              <td style="font-size:0.82rem; color:#475569;">
+                ${r.count} × ${r.ar} = <strong>${fmtNum(r.subtotal, 3)}</strong>
+              </td>
+              <td>
+                ${kadarBasis === 'percent'
+                  ? `<strong style="color:#1e40af; font-size:0.95rem;">${fmtNum(outVal, 2)}%</strong>`
+                  : `<strong style="color:#0f766e; font-size:0.95rem;">${fmtNum(outVal, 3)} gram</strong>
+                     <span style="color:#64748b; font-size:0.76rem;">(${fmtNum(pct, 2)}%)</span>`
+                }
+                <div class="bar-bg"><div class="bar-fill" style="width:${barWidth}%; ${kadarBasis === 'mass' ? 'background:#0d9488;' : ''}"></div></div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        const totalRowHtml = `
+          <tr style="background:#f8fafc; border-top:2px solid #cbd5e1;">
+            <td><strong>TOTAL</strong></td>
+            <td><strong>Mr = ${mrText}</strong></td>
+            <td>
+              <strong>${kadarBasis === 'percent' ? fmtNum(sumOutput, 2) + '%' : fmtNum(sumOutput, 3) + ' gram'}</strong>
+            </td>
+          </tr>
+        `;
+
+        kadarBreakdownBody.innerHTML = rowsHtml + totalRowHtml;
+      }
+    });
+
+    document.getElementById('kadarBasisBtns').querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('kadarBasisBtns').querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        kadarBasis = btn.dataset.basis;
+
+        if (kadarBasis === 'percent') {
+          kadarTotalLabel.textContent = 'Total Persen Senyawa (%):';
+          kadarTotalInput.value = '100';
+          kadarResultHeading.textContent = 'Hasil Persentase Massa Tiap Unsur Penyusun:';
+          kadarOutputColHeader.textContent = 'Persen Massa (%)';
+        } else {
+          kadarTotalLabel.textContent = 'Total Massa Senyawa (gram):';
+          if (kadarTotalInput.value === '100' || !kadarTotalInput.value) {
+            kadarTotalInput.value = '50';
+          }
+          kadarResultHeading.textContent = 'Hasil Banyak Massa Tiap Unsur Penyusun:';
+          kadarOutputColHeader.textContent = 'Massa Unsur (gram)';
+        }
+        kadarWorkspace.recalculate();
+      });
+    });
+
+    kadarTotalInput.addEventListener('input', () => kadarWorkspace.recalculate());
+
+    document.querySelectorAll('.kadar-ex').forEach(btn => {
+      btn.addEventListener('click', () => kadarWorkspace.setFormula(btn.dataset.formula));
+    });
+
+    document.getElementById('copyFromTabMrBtn').addEventListener('click', () => {
+      const f = mrWorkspace.getFormula();
+      if (!f.trim()) {
+        alert('Rumus pada Tab 2 (Hitung Mr) masih kosong.');
+        return;
+      }
+      kadarWorkspace.setFormula(f);
+    });
+
+    // Global Ar Rounding Toggle
+    globalRoundToggle.addEventListener('change', () => {
+      mrWorkspace.refreshMasses();
+      kadarWorkspace.refreshMasses();
+    });
+
+    // Init Tab 1
+    renderIsoCountButtons();
+    renderIsoTable();
+    calculateIsotopes();
+  </script>
+</body>
+</html>
